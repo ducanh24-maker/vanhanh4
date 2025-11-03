@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm IaC & Hạ Tầng Đám Mây</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        .quiz-container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .question { margin-bottom: 25px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; position: relative; }
+        .question h3 { margin-top: 0; color: #007bff; }
+        label { display: block; margin: 5px 0; cursor: pointer; }
+        input[type="radio"], input[type="checkbox"] { margin-right: 10px; }
+        input[type="text"] { width: 200px; padding: 5px; margin: 5px; border: 1px solid #ccc; border-radius: 3px; }
+        .done-btn { background: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; margin-top: 10px; }
+        .done-btn:hover { background: #0056b3; }
+        .done-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .feedback { margin-top: 10px; padding: 10px; border-radius: 5px; font-weight: bold; }
+        .feedback.correct { background: #d4edda; color: green; border: 1px solid #c3e6cb; }
+        .feedback.incorrect { background: #f8d7da; color: red; border: 1px solid #f5c6cb; }
+        .subquestion { margin-left: 20px; border-left: 2px solid #eee; padding-left: 10px; margin-bottom: 10px; }
+        /* Drag and Drop Styles */
+        .drag-container { display: flex; justify-content: space-between; margin: 10px 0; }
+        .drag-area { width: 45%; min-height: 150px; border: 2px dashed #ccc; padding: 10px; background: #f9f9f9; border-radius: 5px; }
+        .drag-item { padding: 8px; margin: 5px; background: #e9ecef; border: 1px solid #ddd; border-radius: 3px; cursor: move; display: inline-block; }
+        .drag-item.dragging { opacity: 0.5; }
+        .drop-zone { min-height: 30px; margin: 5px 0; border: 1px solid #aaa; background: white; border-radius: 3px; padding: 5px; }
+        /* Fill in blank */
+        .blank { display: inline; }
+        button[type="submit"] { background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        button[type="submit"]:hover { background: #218838; }
+        #result { margin-top: 20px; padding: 15px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 5px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>Trắc Nghiệm IaC & Hạ Tầng Đám Mây (Bài 3 & 4)</h1>
+        <p>Chọn đáp án và ấn nút "Xong" để kiểm tra từng câu. Sau đó ấn "Nộp Bài" để xem tổng kết.</p>
+        <form id="quizForm">
+            <!-- Các câu hỏi sẽ được insert bằng JS -->
+        </form>
+        <button type="button" onclick="submitQuiz()">Nộp Bài</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const questions = [
+            // Bài 3 - 30 câu
+            {
+                id: 1,
+                question: "Điểm khác biệt chính giữa hạ tầng tại chỗ (On-Premise) và hạ tầng đám mây là gì?",
+                options: ["A. On-Premise do doanh nghiệp tự mua sắm và quản trị", "B. Đám mây không dùng máy chủ", "C. Cloud không cần bảo mật", "D. On-Premise rẻ hơn Cloud"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 2,
+                question: "Dịch vụ nào sau đây là ví dụ về hạ tầng đám mây?",
+                options: ["A. File Excel trên ổ D:", "B. Máy chủ vật lý trong văn phòng", "C. Router tại nhà", "D. Amazon EC2"],
+                correct: 3,
+                type: "multiple"
+            },
+            {
+                id: 3,
+                question: "Trong hạ tầng đám mây, tài nguyên như máy chủ, mạng, và lưu trữ có thể _____?",
+                options: ["A. Mua 1 lần và phải dùng mãi mãi", "B. Chỉ có thể bổ sung thêm tài nguyên, không thể giảm bớt", "C. Không thể thay đổi được sau khi yêu cầu cấp phát", "D. Tự động cấp phát và thu hồi khi cần"],
+                correct: 3,
+                type: "multiple"
+            },
+            {
+                id: 4,
+                question: "Hạ tầng đám mây giúp doanh nghiệp _______?",
+                options: ["A. Tăng chi phí vận hành", "B. Tự mua server và thiết bị mạng", "C. Triển khai ứng dụng chậm hơn", "D. Mở rộng nhanh, trả theo mức sử dụng"],
+                correct: 3,
+                type: "multiple"
+            },
+            {
+                id: 5,
+                question: "Terraform và Ansible đều thuộc nhóm công cụ _______?",
+                options: ["A. Infrastructure as Code (IaC)", "B. Mạng nội bộ", "C. Lưu trữ file", "D. Dịch vụ SaaS"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 6,
+                question: "Các phát biểu sau đây đúng hay sai?",
+                subquestions: [
+                    { text: "1) IaC giúp đồng nhất môi trường giữa dev, test và production, hạn chế lỗi do khác biệt môi trường.", correct: true },
+                    { text: "2) Việc áp dụng IaC hoàn toàn loại bỏ nhu cầu giám sát vận hành hệ thống.", correct: false },
+                    { text: "3) Hạ tầng đám mây luôn an toàn hơn hạ tầng tại chỗ trong mọi trường hợp.", correct: false },
+                    { text: "4) Một bất lợi của cloud là việc kiểm soát trực tiếp tài nguyên phần cứng thấp hơn so với On-Premise.", correct: true }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 7,
+                question: "Kéo ý nghĩa vào thành phần cấu trúc tương ứng trong file terraform .tf?",
+                leftItems: ["output", "variable", "provider", "resource"],
+                rightItems: ["Hiển thị thông tin sau khi chạy apply", "Biến tái sử dụng trong cấu hình", "Khai báo nhà cung cấp dịch vụ (AWS, GCP…)", "Khai báo tài nguyên cần tạo"],
+                correctMatches: [[0,0], [1,1], [2,2], [3,3]],
+                type: "dragdrop"
+            },
+            {
+                id: 8,
+                question: "Công cụ nào sau đây KHÔNG dùng để triển khai IaC?",
+                options: ["Microsoft Word", "Ansible", "Terraform", "CloudFormation"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 9,
+                question: "Các phát biểu sau đây đúng hay sai?",
+                subquestions: [
+                    { text: "1) Hạ tầng On-Premise phù hợp hơn nếu doanh nghiệp có yêu cầu bảo mật dữ liệu cực kỳ nghiêm ngặt và không muốn phụ thuộc internet.", correct: true },
+                    { text: "2) Hạ tầng On-Premise là lựa chọn lý tưởng cho startup cần mở rộng linh hoạt và nhanh chóng.", correct: false },
+                    { text: "3) Hạ tầng CNTT bao gồm phần cứng, phần mềm, mạng và các dịch vụ liên quan hỗ trợ hoạt động CNTT", correct: true },
+                    { text: "4) Việc triển khai hệ thống mới trên hạ tầng On-Premise thường tốn nhiều thời gian và chi phí ban đầu.", correct: true }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 10,
+                question: "File chính để khai báo tài nguyên AWS trong Terraform có phần mở rộng là: <span class='blank'><input type='text' name='fill10_1'></span>. Lệnh đầu tiên cần chạy trong thư mục Terraform để khởi tạo dự án là: terraform <span class='blank'><input type='text' name='fill10_2'></span>.",
+                correct: [".tf", "init"],
+                type: "fill"
+            },
+            {
+                id: 11,
+                question: "Để kiểm tra trước các thay đổi Terraform sẽ thực hiện, dùng lệnh: terraform <span class='blank'><input type='text' name='fill11_1'></span>. Lệnh áp dụng chính thức/thực thi việc cấp phát hoặc cập nhật hạ tầng là: terraform <span class='blank'><input type='text' name='fill11_2'></span>.",
+                correct: ["plan", "apply"],
+                type: "fill"
+            },
+            {
+                id: 12,
+                question: "Để truy xuất thông tin như địa chỉ IP public sau khi deploy, bạn sử dụng phần tử <span class='blank'><input type='text' name='fill12_1'></span>. Khi không cần tài nguyên nữa, để gỡ bỏ toàn bộ hạ tầng bạn đã tạo, dùng lệnh: terraform <span class='blank'><input type='text' name='fill12_2'></span>.",
+                correct: ["output", "destroy"],
+                type: "fill"
+            },
+            {
+                id: 13,
+                question: "Kéo đúng mục đích sử dụng của lệnh Terraform?",
+                leftItems: ["terraform plan", "terraform destroy", "terraform init", "terraform apply"],
+                rightItems: ["Hiển thị các thay đổi trước khi thực thi", "Hủy tài nguyên đã tạo", "Khởi tạo thư mục dự án, tải plugins", "Thực hiện tạo/cập nhật hạ tầng"],
+                correctMatches: [[0,0], [1,1], [2,2], [3,3]],
+                type: "dragdrop"
+            },
+            {
+                id: 14,
+                question: "Kéo mô tả đúng với hành động để thiết lập thông tin đăng nhập AWS cho Terraform?",
+                leftItems: ["Thiết lập biến môi trường", "aws configure"],
+                rightItems: ["Sử dụng AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY", "Cấu hình AWS CLI, tạo file credentials"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            },
+            {
+                id: 15,
+                question: "Kéo mô tả đúng với phần code Terraform cần khai báo khi muốn cấp phát EC2?",
+                leftItems: ["instance_type", "ami", "key_name"],
+                rightItems: ["Loại máy chủ (t2.micro…)", "ID của role có quyền tạo máy ảo", "Tên cặp khóa để SSH"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 16,
+                question: "Kéo đúng trạng thái khi Terraform \"cấp phát tài nguyên\"?",
+                leftItems: ["green check (✔️) apply complete", "Error: invalid resource"],
+                rightItems: ["Thành công", "Cú pháp/tên sai"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            },
+            {
+                id: 17,
+                question: "Kéo đúng lợi ích của việc sử dụng Terraform + AWS?",
+                leftItems: ["Thay đổi hạ tầng thủ công nhanh hơn", "Quản lý hạ tầng có thể version control", "Tự động hóa toàn bộ quá trình provisioning"],
+                rightItems: ["sai", "đúng", "đúng"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 18,
+                question: "Công cụ nào sau đây thường được dùng trong triển khai hạ tầng dưới dạng mã (IaC)?",
+                options: ["Notepad", "Zoom", "Terraform", "Excel"],
+                correct: 2,
+                type: "multiple"
+            },
+            {
+                id: 19,
+                question: "Các phát biểu sau đây đúng hay sai?",
+                subquestions: [
+                    { text: "1) Cloud infrastructure giúp giảm nhu cầu tuyển dụng nhân viên IT nội bộ vận hành phần cứng.", correct: true },
+                    { text: "2) IaC giúp tổ chức dễ dàng rollback về trạng thái hạ tầng trước đó nếu gặp sự cố.", correct: true },
+                    { text: "3) IaC không thể sử dụng trong môi trường cloud, chỉ dùng được với On-Premise", correct: false },
+                    { text: "4) Một trong các rào cản khi áp dụng IaC là thiếu kỹ năng scripting của đội vận hành truyền thống.", correct: true }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 20,
+                question: "Các phát biểu sau đây đúng hay sai?",
+                subquestions: [
+                    { text: "1) IaC làm tăng khả năng sai sót vì nó hoạt động hoàn toàn thủ công.", correct: false },
+                    { text: "2) Khi sử dụng On-Premise, doanh nghiệp phải chịu trách nhiệm cập nhật phần mềm, vá lỗi và bảo trì hệ thống.", correct: true },
+                    { text: "3) Cloud giúp doanh nghiệp triển khai hệ thống thử nghiệm (sandbox) nhanh và rẻ hơn nhiều so với On-Premise.", correct: true },
+                    { text: "4) Khi workload cố định, ít thay đổi, và có sẵn đội ngũ IT, On-Premise luôn KHÔNG phải là lựa chọn hợp lý.", correct: false }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 21,
+                question: "Tài nguyên EC2 trong AWS được khai báo trong Terraform với tên resource là: aws<span class='blank'><input type='text' name='fill21_1'></span>. Để đảm bảo truy cập SSH vào EC2, bạn cần khai báo tên key pair với thuộc tính <span class='blank'><input type='text' name='fill21_2'></span>.",
+                correct: ["instance", "key_name"],
+                type: "fill"
+            },
+            {
+                id: 22,
+                question: "Kéo đúng mục đích sử dụng vào tên file .tf tương ứng?",
+                leftItems: ["outputs.tf", "main.tf", "variables.tf"],
+                rightItems: ["Khai báo các giá trị sẽ in ra sau khi apply", "Chứa logic hạ tầng chính", "Khai báo biến có thể tái sử dụng"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 23,
+                question: "Kéo đúng cặp khái niệm: Terraform tích hợp AWS thông qua:",
+                leftItems: ["Access Key", "Provider"],
+                rightItems: ["Xác thực với tài khoản AWS", "Cầu nối đến AWS API"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            },
+            {
+                id: 24,
+                question: "Ưu điểm chính của IaC so với cấu hình thủ công là gì?",
+                options: ["Dễ bị mất cấu hình, vì không thể kiểm soát được code", "Không cần lập trình, no code mà vẫn có thể cấp phát được hạ tầng", "Có thể tái sử dụng, kiểm soát thay đổi code bằng cách sử dụng Git", "Khó bảo trì hạ tầng, vì code khó đọc và không trực quan"],
+                correct: 2,
+                type: "multiple"
+            },
+            {
+                id: 25,
+                question: "Các phát biểu sau đây đúng hay sai?",
+                subquestions: [
+                    { text: "1) Doanh nghiệp sử dụng IaC có thể tái sử dụng cấu hình hạ tầng một cách nhanh chóng và chính xác.", correct: true },
+                    { text: "2) IaC giúp đội ngũ vận hành triển khai hạ tầng bằng cách viết script và quản lý phiên bản mã nguồn của chúng.", correct: true },
+                    { text: "3) Hạ tầng đám mây giúp giảm thiểu chi phí vận hành và tăng khả năng mở rộng.", correct: true },
+                    { text: "4) Cloud infrastructure yêu cầu doanh nghiệp đầu tư mua thiết bị phần cứng.", correct: false }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 26,
+                question: "Trong file main.tf, bạn cần khai báo provider là <span class='blank'><input type='text' name='fill26_1'></span> để Terraform làm việc với AWS. Để Terraform biết vùng triển khai AWS (region), bạn nên đặt biến tên là <span class='blank'><input type='text' name='fill26_2'></span>.",
+                correct: ["aws", "region"],
+                type: "fill"
+            },
+            {
+                id: 27,
+                question: "Kéo đúng quy trình làm việc cơ bản với Terraform thông qua các bước tương ứng?",
+                leftItems: ["Bước 1", "Bước 2", "Bước 3", "Bước 4"],
+                rightItems: ["Viết file .tf", "Chạy terraform init", "Chạy terraform plan", "Chạy terraform apply"],
+                correctMatches: [[0,0], [1,1], [2,2], [3,3]],
+                type: "dragdrop"
+            },
+            {
+                id: 28,
+                question: "Kéo đúng cặp: File .tf → Tài nguyên AWS được khai báo?",
+                leftItems: ["aws_instance", "aws_s3_bucket", "aws_vpc"],
+                rightItems: ["Khai báo EC2 instance", "Tạo bucket S3", "Khởi tạo mạng ảo VPC"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 29,
+                question: "Cơ sở hạ tầng công nghệ thông tin (IT infrastructure) bao gồm các thành phần nào sau đây?",
+                options: ["A. Máy chủ, mạng, không gian lưu trữ, máy ảo VM", "B. Bàn ghế, đèn điện", "C. Hóa đơn, chứng từ", "D. Hệ thống kế toán"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 30,
+                question: "Điểm mạnh nhất của IaC khi triển khai microservices là:",
+                options: ["A. Dễ dàng nhân bản và quản lý cấu hình dịch vụ riêng biệt", "B. Không cần kiểm thử, vì có sẵn cơ chế kiểm thử tự động", "C. Bỏ qua phần networking", "D. Tạo GUI trực quan"],
+                correct: 0,
+                type: "multiple"
+            },
+            // Bài 4 - 30 câu
+            {
+                id: 31,
+                question: "Infrastructure as Code (IaC) là gì?",
+                options: ["A. Quản lý hạ tầng bằng cách viết mã cấu hình", "B. Cài đặt hệ điều hành bằng tay", "C. Tạo báo cáo tài chính", "D. Viết phần mềm quản lý cơ sở dữ liệu"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 32,
+                question: "Điểm khác biệt giữa IaC và IaaS là gì?",
+                options: ["A. IaC là phương pháp triển khai, IaaS là dịch vụ nền tảng", "B. IaC dùng trong tài chính, IaaS trong mạng xã hội", "C. Cả hai là phần mềm quản lý nhân sự", "D. IaC là một loại IaaS"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 33,
+                question: "Lợi ích chính của IaC là gì?",
+                options: ["A. Không cần viết code", "B. Hoạt động ngoại tuyến", "C. Triển khai hạ tầng có thể lặp lại, kiểm soát được", "D. Giao diện đồ họa dễ dùng"],
+                correct: 2,
+                type: "multiple"
+            },
+            {
+                id: 34,
+                question: "Tệp cấu hình Ansible thường được viết dưới định dạng _____?",
+                options: ["A. .exe", "B. .pdf", "C. .docx", "D. .yml"],
+                correct: 3,
+                type: "multiple"
+            },
+            {
+                id: 35,
+                question: "Các nhà cung cấp dịch vụ IaaS phổ biến gồm: _____?",
+                options: ["A. AWS, Azure, Google Cloud", "B. Photoshop, Canva, Illustrator", "C. YouTube, Netflix, Spotify", "D. VSCode, PyCharm, Eclipse"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 36,
+                question: "Vai trò của Ansible trong mô hình IaC là gì?",
+                options: ["A. Cấu hình và triển khai hạ tầng tự động", "B. Quản lý phiên bản mã nguồn", "C. Theo dõi KPI nhân sự", "D. Gửi email nhắc nhở trong nội bộ"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 37,
+                question: "Ansible được viết bằng ngôn ngữ lập trình nào?",
+                options: ["A. C", "B. Python", "C. Go", "D. Rust"],
+                correct: 1,
+                type: "multiple"
+            },
+            {
+                id: 38,
+                question: "Các phát biểu sau đúng hay sai?",
+                subquestions: [
+                    { text: "1) Ansible có thể được dùng để cài đặt phần mềm trên EC2 đã được tạo trên AWS.", correct: true },
+                    { text: "2) Ansible không thể kết nối với EC2 nếu không có file .pem của key pair tương ứng.", correct: true },
+                    { text: "3) Để chạy Ansible với AWS, bắt buộc phải cài đặt AWS CLI và cài đặt cả các tiện ích năng cao.", correct: false },
+                    { text: "4) Có thể dùng Ansible để tạo hạ tầng EC2 trên AWS mà không cần Terraform hay CloudFormation.", correct: true }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 39,
+                question: "Các phát biểu sau đúng hay sai?",
+                subquestions: [
+                    { text: "1) Ansible yêu cầu phải được cài đặt trên tất cả EC2 instance muốn cấu hình.", correct: false },
+                    { text: "2) Trong playbook Ansible, mô-đun amazon.aws.ec2_instance được sử dụng để cấu hình EC2.", correct: true },
+                    { text: "3) Ansible có thể dùng để xóa tài nguyên AWS như EC2, VPC, S3.", correct: true },
+                    { text: "4) Ansible có thể dùng để cài đặt NGINX trên nhiều EC2 instance cùng lúc.", correct: true }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 40,
+                question: "Các phát biểu sau đúng hay sai?",
+                subquestions: [
+                    { text: "1) File key .pem dùng để SSH vào EC2 phải được đặt đúng quyền với lệnh chmod 400.", correct: true },
+                    { text: "2) Ansible không thể sử dụng biến (variables) để cấu hình AWS resources.", correct: false },
+                    { text: "3) ansible_user=ec2-user là user mặc định cho Amazon Linux khi dùng SSH từ Ansible.", correct: true },
+                    { text: "4) Ansible chỉ hoạt động được với Ubuntu EC2, không tương thích với Amazon Linux.", correct: false }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 41,
+                question: "Các phát biểu sau đúng hay sai?",
+                subquestions: [
+                    { text: "1. Không thể dùng dynamic inventory với Ansible để lấy danh sách EC2 tự động từ AWS, vì Ansible KHÔNG hỗ trợ dynamic inventory thông qua plugin aws_ec2", correct: false },
+                    { text: "2. Để sử dụng dynamic inventory với AWS, ta cần cài thêm mô-đun boto3.", correct: true },
+                    { text: "3. File inventory của Ansible có thể chứa địa chỉ IP public của EC2 instance.", correct: true },
+                    { text: "4. Có thể sử dụng Ansible để cấu hình bảo mật (security group) trên AWS.", correct: true }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 42,
+                question: "Ghép phần cấu hình liên quan đến lệnh tương ứng?",
+                leftItems: ["--private-key ~/.ssh/key.pem", "-i inventory.ini", "-u ubuntu"],
+                rightItems: ["Chỉ định file SSH để kết nối", "Chỉ định inventory file", "Chạy lệnh với user ubuntu"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 43,
+                question: "Ghép đúng bước trong quá trình sử dụng Ansible để cài NGINX lên EC2?",
+                leftItems: ["Bước 1", "Bước 2", "Bước 3", "Bước 4"],
+                rightItems: ["Cài Ansible trên máy điều khiển (VD: WSL)", "Tạo EC2 và xác định IP/public DNS", "Tạo inventory và playbook Ansible", "Chạy lệnh ansible-playbook install-nginx.yml"],
+                correctMatches: [[0,0], [1,1], [2,2], [3,3]],
+                type: "dragdrop"
+            },
+            {
+                id: 44,
+                question: "Kéo đúng cặp mô tả với thành phần tương ứng?",
+                leftItems: ["install-nginx.yml", "inventory.ini", ".pem file"],
+                rightItems: ["Playbook chứa task cài đặt nginx", "Danh sách IP các EC2 để Ansible kết nối", "Khóa SSH để kết nối đến EC2 từ Ansible"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 45,
+                question: "Infrastructure as a Service (IaaS) là gì?",
+                options: ["Dịch vụ cho thuê phần cứng ảo hóa qua Internet", "Mô hình kiểm thử phần mềm", "Hệ thống ERP doanh nghiệp", "Một hệ điều hành mới"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 46,
+                question: "Ansible là công cụ phổ biến dùng cho ____?",
+                options: ["Quản lý nhân sự", "Infrastructure as Code", "Thiết kế giao diện", "Phát triển ứng dụng di động"],
+                correct: 1,
+                type: "multiple"
+            },
+            {
+                id: 47,
+                question: "IaaS thường yêu cầu người dùng tự quản lý _____?",
+                options: ["Dịch vụ phần mềm hoàn chỉnh", "Hạ tầng vật lý", "Trình duyệt web", "Ứng dụng và hệ điều hành"],
+                correct: 3,
+                type: "multiple"
+            },
+            {
+                id: 48,
+                question: "Terraform và Ansible đều là công cụ _____?",
+                options: ["Infrastructure as Code", "Quản lý tài chính", "Kiểm thử phần mềm", "Phân tích dữ liệu"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 49,
+                question: "Định dạng phần mở rộng file cấu hình mặc định của Ansible và Terraform là gì?",
+                options: ["yml và .tf", ".xml và .cfg", "ini và .tax", ".json và .doc"],
+                correct: 0,
+                type: "multiple"
+            },
+            {
+                id: 50,
+                question: "Các phát biểu sau đúng hay sai?",
+                subquestions: [
+                    { text: "1) Terraform có thể dùng để cấp phát tài nguyên hạ tầng trên nhiều nhà cung cấp như AWS, Azure, GCP.", correct: true },
+                    { text: "2) Ansible chỉ dùng để tạo hạ tầng mới và không thể cấu hình phần mềm hoặc dịch vụ trên máy chủ.", correct: false },
+                    { text: "3) Terraform sử dụng mô hình khai báo (declarative) để định nghĩa hạ tầng dưới dạng mã (Infrastructure as Code).", correct: true },
+                    { text: "4) Ansible chủ yếu dùng để cấu hình phần mềm, triển khai ứng dụng, và quản lý cấu hình — không chỉ tạo hạ tầng.", correct: true }
+                ],
+                type: "truefalse"
+            },
+            {
+                id: 51,
+                question: "Kéo đúng loại file được dùng trong lệnh tương ứng?",
+                leftItems: ["ansible", "ansible-playbook"],
+                rightItems: ["Không cần file", "Dùng với file .yml"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            },
+            {
+                id: 52,
+                question: "Ghép đúng hành động với cú pháp lệnh tương ứng?",
+                leftItems: ["ansible-playbook site.yml --tags \"web\"", "--skip-tags"],
+                rightItems: ["Chạy các task có gắn tag chỉ định", "Bỏ qua task có tag chỉ định"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            },
+            {
+                id: 53,
+                question: "Kéo đúng mô tả với tên module Ansible dùng để cài NGINX trên Amazon Linux?",
+                leftItems: ["yum", "apt", "package"],
+                rightItems: ["Dành cho Amazon Linux / CentOS", "Dành cho Ubuntu/Debian", "Module trừu tượng hóa, hỗ trợ cả yum/apt tùy OS"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 54,
+                question: "Kéo đúng ý nghĩa của lệnh để kiểm tra phiên bản Ansible đã cài trên WSL?",
+                leftItems: ["ansible --version", "check ansible_for_all_version"],
+                rightItems: ["Kiểm tra phiên bản Ansible", "Sai cú pháp hoặc không tồn tại"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            },
+            {
+                id: 55,
+                question: "Một ưu điểm nổi bật của IaC so với cấu hình thủ công là ____?",
+                options: ["Dễ học hơn ngôn ngữ Python", "Tốc độ gõ lệnh nhanh hơn", "Được viết bằng Java, nên rất dễ đọc và dễ hiểu.", "Tự động hóa và kiểm soát thay đổi qua Git"],
+                correct: 3,
+                type: "multiple"
+            },
+            {
+                id: 56,
+                question: "Ghép mục đích sử dụng với lệnh Ansible tương ứng?",
+                leftItems: ["ansible --help", "ansible-playbook", "ansible-inventory"],
+                rightItems: ["Hiển thị trợ giúp chi tiết (help) về cách sử dụng các lệnh ansible", "Chạy playbook định nghĩa nhiều task", "Quản lý & kiểm tra thông tin inventory"],
+                correctMatches: [[0,0], [1,1], [2,2]],
+                type: "dragdrop"
+            },
+            {
+                id: 57,
+                question: "Ghép mô tả logic với lệnh tương ứng?",
+                leftItems: ["ansible-playbook deploy.yml --diff", "ansible-playbook deploy.yml --check"],
+                rightItems: ["Hiển thị nội dung thay đổi trong file cấu hình", "Chạy thử (dry-run) xem có thay đổi gì"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            },
+            {
+                id: 58,
+                question: "Terraform khác Ansible ở điểm nào trong mục đích sử dụng?",
+                options: ["Ansible cần máy chủ riêng để hoạt động", "Terraform là công cụ để kiểm thử API", "Terraform dùng để khai báo và quản lý hạ tầng, còn Ansible chủ yếu dùng để cấu hình hệ thống", "Cả hai đều không cần tệp cấu hình"],
+                correct: 2,
+                type: "multiple"
+            },
+            {
+                id: 59,
+                question: "Đâu là một thể hiện của IaaS?",
+                options: ["Trello", "GitHub", "Amazon EC2", "Google Docs"],
+                correct: 2,
+                type: "multiple"
+            },
+            {
+                id: 60,
+                question: "Kéo đúng mục đích vào lệnh tương ứng để kiểm tra kết nối?",
+                leftItems: ["ansible-playbook test.yml", "ansible all -m ping"],
+                rightItems: ["Chạy playbook test.yml", "Kiểm tra SSH kết nối đến tất cả host"],
+                correctMatches: [[0,0], [1,1]],
+                type: "dragdrop"
+            }
+        ];
+
+        let individualScores = {}; // Track per question score
+
+        function renderQuiz() {
+            const form = document.getElementById('quizForm');
+            form.innerHTML = '';
+            questions.forEach(q => {
+                const div = document.createElement('div');
+                div.className = 'question';
+                div.id = `qdiv${q.id}`;
+                let contentHTML = `<h3>Câu ${q.id}: ${q.question}</h3>`;
+
+                if (q.type === 'multiple' || q.type === 'checkbox') {
+                    const inputType = q.type === 'multiple' ? 'radio' : 'checkbox';
+                    q.options.forEach((opt, index) => {
+                        contentHTML += `<label><input type="${inputType}" name="q${q.id}" value="${index}"> ${opt}</label>`;
+                    });
+                } else if (q.type === 'truefalse') {
+                    q.subquestions.forEach((sub, index) => {
+                        contentHTML += `<div class="subquestion"><strong>${sub.text}</strong><br><label><input type="radio" name="sub${q.id}_${index}" value="true"> Đúng</label><label><input type="radio" name="sub${q.id}_${index}" value="false"> Sai</label></div>`;
+                    });
+                } else if (q.type === 'fill') {
+                    // Inputs are already in the question string
+                } else if (q.type === 'dragdrop') {
+                    let container = '<div class="drag-container"><div class="drag-area"><h4>Left (kéo từ đây):</h4>';
+                    q.leftItems.forEach((item, index) => {
+                        container += `<div class="drag-item" draggable="true" id="left${q.id}_${index}">${item}</div>`;
+                    });
+                    container += '</div><div class="drag-area"><h4>Right (thả vào đây):</h4>';
+                    q.rightItems.forEach((item, index) => {
+                        container += `<div class="drop-zone" id="right${q.id}_${index}">${item}</div>`;
+                    });
+                    container += '</div></div>';
+                    contentHTML += container;
+                }
+
+                contentHTML += `<button type="button" class="done-btn" onclick="checkAnswer(${q.id})">Xong</button><div id="feedback${q.id}" class="feedback" style="display:none;"></div>`;
+                div.innerHTML = contentHTML;
+                form.appendChild(div);
+            });
+            // Add drag drop listeners
+            document.addEventListener('dragstart', dragStart);
+            document.addEventListener('dragover', allowDrop);
+            document.addEventListener('drop', drop);
+        }
+
+        function checkAnswer(id) {
+            const q = questions.find(q => q.id === id);
+            const feedbackDiv = document.getElementById(`feedback${id}`);
+            const doneBtn = document.querySelector(`#qdiv${id} .done-btn`);
+            doneBtn.disabled = true;
+            let isCorrect = false;
+            let message = '';
+
+            if (q.type === 'multiple') {
+                const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                if (selected && parseInt(selected.value) === q.correct) {
+                    isCorrect = true;
+                    message = 'Đúng!';
+                } else {
+                    message = `Sai. Đáp án đúng: <span style="color:red;">${q.options[q.correct]}</span>`;
+                }
+            } else if (q.type === 'checkbox') {
+                const selected = Array.from(document.querySelectorAll(`input[name="q${q.id}"]:checked`)).map(cb => parseInt(cb.value)).sort();
+                const correctArr = Array.isArray(q.correct) ? q.correct.sort() : [q.correct];
+                if (JSON.stringify(selected) === JSON.stringify(correctArr)) {
+                    isCorrect = true;
+                    message = 'Đúng!';
+                } else {
+                    message = `Sai. Đáp án đúng: <span style="color:red;">${correctArr.map(i => q.options[i]).join(', ')}</span>`;
+                }
+            } else if (q.type === 'truefalse') {
+                let subScore = 0;
+                q.subquestions.forEach((sub, index) => {
+                    const selected = document.querySelector(`input[name="sub${q.id}_${index}"]:checked`);
+                    if (selected && (selected.value === 'true') === sub.correct) subScore++;
+                });
+                if (subScore === q.subquestions.length) {
+                    isCorrect = true;
+                    message = 'Đúng!';
+                } else {
+                    message = `Sai. Có ${subScore}/${q.subquestions.length} đúng.`;
+                }
+            } else if (q.type === 'fill') {
+                let fillScore = 0;
+                q.correct.forEach((ans, index) => {
+                    const input = document.querySelector(`input[name="fill${q.id}_${index + 1}"]`);
+                    if (input && input.value.trim().toLowerCase().includes(ans.toLowerCase())) fillScore++;
+                });
+                if (fillScore === q.correct.length) {
+                    isCorrect = true;
+                    message = 'Đúng!';
+                } else {
+                    message = `Sai. Đáp án đúng: <span style="color:red;">${q.correct.join(', ')}</span>`;
+                }
+            } else if (q.type === 'dragdrop') {
+                let matchScore = 0;
+                q.correctMatches.forEach(([leftIdx, rightIdx]) => {
+                    const dragged = document.getElementById(`left${q.id}_${leftIdx}`);
+                    const target = document.getElementById(`right${q.id}_${rightIdx}`);
+                    if (dragged && dragged.parentNode === target) matchScore++;
+                });
+                if (matchScore === q.correctMatches.length) {
+                    isCorrect = true;
+                    message = 'Đúng!';
+                } else {
+                    message = `Sai. Có ${matchScore}/${q.correctMatches.length} đúng.`;
+                }
+            }
+
+            feedbackDiv.innerHTML = message;
+            feedbackDiv.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedbackDiv.style.display = 'block';
+            individualScores[id] = isCorrect ? 1 : 0;
+        }
+
+        // Drag Drop Functions
+        function dragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.id);
+            e.target.classList.add('dragging');
+        }
+        function allowDrop(e) {
+            e.preventDefault();
+        }
+        function drop(e) {
+            e.preventDefault();
+            const data = e.dataTransfer.getData('text/plain');
+            const draggedElement = document.getElementById(data);
+            e.target.appendChild(draggedElement);
+            draggedElement.classList.remove('dragging');
+        }
+
+        function submitQuiz() {
+            let score = Object.values(individualScores).reduce((a, b) => a + b, 0);
+            let total = questions.length;
+            let feedback = `<h2>Kết Quả: ${score}/${total}</h2><ul>`;
+            questions.forEach(q => {
+                const isCorrect = individualScores[q.id] === 1;
+                feedback += `<li class="${isCorrect ? 'correct' : 'incorrect'}">Câu ${q.id}: ${isCorrect ? 'Đúng' : 'Sai'}</li>`;
+            });
+            feedback += '</ul>';
+            document.getElementById('result').innerHTML = feedback;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        // Load quiz
+        renderQuiz();
+    </script>
+</body>
+</html>
